@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Shipt Check</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #eef0f4; --dim: #9aa1ad;
+    --green: #22c55e; --yellow: #eab308; --red: #ef4444; --blue: #3b82f6; --accent: #10b981;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  body { padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 24px); max-width: 520px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .today { font-size: 13px; color: var(--dim); text-align: right; flex: 1; margin-right: 10px; }
+  button, .btn { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; cursor: pointer; text-align: center; }
+  button:active, .btn:active { transform: scale(.98); }
+  .icon-btn { padding: 8px 12px; font-size: 18px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .big { font-size: 17px; font-weight: 600; padding: 16px 10px; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #04130d; font-weight: 700; }
+  .status { min-height: 20px; font-size: 13px; color: var(--dim); margin: 6px 2px 8px; }
+  .status.err { color: var(--red); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+
+  #verdict { text-align: center; border-width: 2px; transition: border-color .15s, background .15s; }
+  #verdict .word { font-size: 14px; font-weight: 800; letter-spacing: .12em; color: var(--dim); }
+  #verdict .rate { font-size: 56px; font-weight: 800; line-height: 1.05; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  #verdict .sub { color: var(--dim); font-size: 14px; }
+  #verdict.green { border-color: var(--green); background: #0f2418; }
+  #verdict.green .word, #verdict.green .rate { color: var(--green); }
+  #verdict.yellow { border-color: var(--yellow); background: #2a230b; }
+  #verdict.yellow .word, #verdict.yellow .rate { color: var(--yellow); }
+  #verdict.red { border-color: var(--red); background: #2a1010; }
+  #verdict.red .word, #verdict.red .rate { color: var(--red); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+  .chip { font-size: 12.5px; padding: 4px 9px; border-radius: 999px; background: #0003; border: 1px solid var(--line); color: var(--text); }
+  .chip.warn { border-color: var(--yellow); color: var(--yellow); }
+  .chip.bad { border-color: var(--red); color: var(--red); }
+  .breakdown { margin-top: 10px; font-size: 13px; color: var(--dim); display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; }
+  .breakdown b { color: var(--text); font-weight: 600; text-align: right; }
+
+  .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 10px 4px; font-size: 14px; border-radius: 9px; }
+  .seg button.on { background: var(--blue); color: #fff; font-weight: 600; }
+  .label-sm { font-size: 12px; color: var(--dim); margin: 10px 2px 5px; text-transform: uppercase; letter-spacing: .06em; }
+
+  .info { font-size: 13px; color: var(--dim); margin: 0 2px 8px; }
+  .info b { color: var(--text); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 7px 10px; }
+  .field label { display: block; font-size: 11.5px; color: var(--dim); }
+  .field input { width: 100%; background: transparent; border: 0; color: var(--text); font: inherit; font-size: 22px;
+    font-weight: 600; padding: 2px 0; outline: none; font-variant-numeric: tabular-nums; }
+  .field.missing { border-color: var(--yellow); }
+  .field.filled { border-color: #1f6f52; }
+
+  #active { border-color: var(--blue); }
+  #active .timer { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .log-item { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .log-item:first-child { border-top: 0; }
+  .log-item .meta { color: var(--dim); font-size: 12px; }
+  .log-item .r { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .x { background: transparent; border: 0; color: var(--dim); padding: 4px 8px; font-size: 18px; }
+  .muted { color: var(--dim); font-size: 13px; }
+  details summary { color: var(--dim); font-size: 13px; cursor: pointer; }
+  pre { white-space: pre-wrap; font-size: 11px; color: var(--dim); background: #0006; padding: 8px; border-radius: 8px; max-height: 200px; overflow: auto; }
+
+  dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+    width: min(500px, calc(100vw - 20px)); max-height: 88vh; overflow: auto; }
+  dialog::backdrop { background: #000a; }
+  dialog h2 { margin: 0 0 10px; font-size: 18px; }
+  dialog h3 { margin: 18px 0 6px; font-size: 14px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+  .set { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .set span { font-size: 14px; }
+  .set small { display: block; color: var(--dim); font-size: 12px; }
+  .set input[type=number] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; width: 100%; text-align: right; }
+  .set input[type=checkbox] { width: 24px; height: 24px; justify-self: end; }
+  ol { padding-left: 20px; font-size: 14px; } ol li { margin: 4px 0; }
+  code { background: #0006; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; word-break: break-all; }
+  .hidden { display: none !important; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Shipt Check</h1>
+  <div class="today" id="todaySummary"></div>
+  <button class="icon-btn" id="openSettings" aria-label="Settings">⚙︎</button>
+</header>
+
+<div class="row">
+  <label class="btn big" for="fileIn">📷 Screenshot</label>
+  <button class="big" id="pasteBtn">📋 Paste</button>
+</div>
+<input type="file" id="fileIn" accept="image/*">
+<div class="status" id="status"></div>
+
+<section id="verdict" class="card">
+  <div class="word" id="vWord">ENTER AN OFFER</div>
+  <div class="rate" id="vRate">$—/hr</div>
+  <div class="sub" id="vSub">Screenshot, paste, or type the numbers below</div>
+  <div class="chips" id="vChips"></div>
+  <div class="breakdown hidden" id="vBreak"></div>
+</section>
+
+<div class="label-sm">After the last drop</div>
+<div class="seg" id="afterSeg">
+  <button data-v="store">Back to store</button>
+  <button data-v="near">Next nearby</button>
+  <button data-v="home">Done / home</button>
+</div>
+
+<div class="label-sm">Offer</div>
+<div class="info" id="offerInfo"></div>
+<div class="grid">
+  <div class="field" data-f="pay"><label>Pay $</label><input id="pay" inputmode="decimal" placeholder="0.00"></div>
+  <div class="field" data-f="tip"><label>Est. tip $</label><input id="tip" inputmode="decimal" placeholder="0"></div>
+  <div class="field" data-f="est"><label>Shipt est. min</label><input id="est" inputmode="numeric" placeholder="—"></div>
+  <div class="field" data-f="miles"><label>Miles (store → last drop)</label><input id="miles" inputmode="decimal" placeholder="0"></div>
+  <div class="field" data-f="items"><label>Total items</label><input id="items" inputmode="numeric" placeholder="0"></div>
+  <div class="field" data-f="drops"><label>Orders / drops</label><input id="drops" inputmode="numeric" placeholder="1"></div>
+  <div class="field" data-f="toStore" style="grid-column: span 2"><label>Miles from you to this store (0 if you're already there)</label><input id="toStore" inputmode="decimal" placeholder="0"></div>
+</div>
+
+<div class="row" style="margin-top:10px">
+  <button id="clearBtn">Clear</button>
+  <button class="primary" id="claimBtn">Claimed ▶ start timer</button>
+</div>
+
+<section id="active" class="card hidden" style="margin-top:10px">
+  <div class="row" style="align-items:center">
+    <div>
+      <div class="muted" id="activeLabel">Order in progress</div>
+      <div class="timer" id="activeTimer">0:00</div>
+      <div class="muted" id="activePred"></div>
+    </div>
+    <div style="flex:0 0 auto; display:flex; flex-direction:column; gap:6px">
+      <button class="primary" id="doneBtn">Done ✓</button>
+      <button id="cancelActive">Cancel</button>
+    </div>
+  </div>
+  <div class="muted" style="margin-top:6px">Tap Done when you're back at a store or free for the next order.</div>
+</section>
+
+<div class="label-sm" style="margin-top:16px">Log</div>
+<section class="card" id="logCard">
+  <div class="muted" id="calibNote"></div>
+  <div id="logList"></div>
+</section>
+
+<details style="margin-top:8px"><summary>Text read from the last screenshot</summary><pre id="rawText">(nothing yet)</pre></details>
+
+<!-- Done dialog -->
+<dialog id="doneDlg">
+  <h2>Order finished</h2>
+  <div class="set"><span>Actual minutes<small>From claim until free again</small></span><input type="number" id="doneMin" inputmode="numeric"></div>
+  <div class="set"><span>Total pay incl. tip $<small>Change it if the tip turned out different</small></span><input type="number" id="donePay" inputmode="decimal" step="0.01"></div>
+  <div class="row" style="margin-top:14px">
+    <button id="doneCancel">Back</button>
+    <button class="primary" id="doneSave">Save to log</button>
+  </div>
+</dialog>
+
+<!-- Settings dialog -->
+<dialog id="settingsDlg">
+  <h2>Settings</h2>
+  <h3>Your goals</h3>
+  <div class="set"><span>Target $/hr<small>Green at or above this</small></span><input type="number" data-s="target" step="1"></div>
+  <div class="set"><span>"Maybe" zone, % of target<small>Yellow at or above this (default 80% = $20)</small></span><input type="number" data-s="yellowPct" step="5"></div>
+  <div class="set"><span>Guard rail $/mile<small>Warning only. Doesn't change the color</small></span><input type="number" data-s="perMileMin" step="0.05"></div>
+  <div class="set"><span>Count est. tip at %<small>100 = trust it fully, 0 = ignore tips</small></span><input type="number" data-s="tipPct" step="5"></div>
+
+  <h3>Driving</h3>
+  <div class="set"><span>Average speed mph<small>Used for drive to the store and drive back</small></span><input type="number" data-s="mph" step="1"></div>
+  <div class="set"><span>"Back to store" return %<small>Drive back = this % of offer miles</small></span><input type="number" data-s="retStore" step="5"></div>
+  <div class="set"><span>"Next nearby" return %<small>When you'll grab another order partway back</small></span><input type="number" data-s="retNear" step="5"></div>
+
+  <h3>When there's no Shipt estimate</h3>
+  <div class="set"><span>Minutes per item</span><input type="number" data-s="minPerItem" step="0.1"></div>
+  <div class="set"><span>Fixed minutes<small>Check-in, checkout, loading</small></span><input type="number" data-s="fixedMin" step="1"></div>
+  <div class="set"><span>Minutes per drop</span><input type="number" data-s="minPerDrop" step="1"></div>
+
+  <h3>Learning</h3>
+  <div class="set"><span>Learn from my timed orders<small>Adjusts Shipt's estimate to your real speed after 3+ timed orders</small></span><input type="checkbox" data-s="autoCal"></div>
+  <div class="row" style="margin-top:8px">
+    <button id="resetCal">Reset learning</button>
+    <button id="clearLog">Clear log</button>
+  </div>
+
+  <h3>Back Tap Shortcut setup</h3>
+  <ol>
+    <li>Open the <b>Shortcuts</b> app → <b>+</b> → name it <b>Shipt Check</b>.</li>
+    <li>Add <b>Take Screenshot</b>.</li>
+    <li>Add <b>Extract Text from Image</b> (input: Screenshot).</li>
+    <li>Add <b>URL Encode</b> (input: Text).</li>
+    <li>Add <b>Text</b> and type this, then insert the <b>URL Encoded Text</b> variable at the end:<br><code id="shortcutUrl"></code> <button id="copyUrl" style="padding:4px 10px;font-size:13px;margin-top:4px">Copy</button></li>
+    <li>Add <b>Open URLs</b> (input: Text).</li>
+    <li>iPhone <b>Settings → Accessibility → Touch → Back Tap → Double Tap</b> → pick <b>Shipt Check</b>.</li>
+  </ol>
+  <p class="muted">Use this page in Safari (keep it as a tab or bookmark) rather than "Add to Home Screen": the Shortcut opens Safari, and iOS keeps Home Screen web apps' settings and log separate from Safari's.</p>
+
+  <button class="primary" style="width:100%; margin-top:12px" id="closeSettings">Done</button>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const DEF = { target: 25, yellowPct: 80, perMileMin: 1, tipPct: 100, mph: 30, retStore: 80, retNear: 40,
+                minPerItem: 1.2, fixedMin: 10, minPerDrop: 5, autoCal: true };
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+  const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  let S = { ...DEF, ...load('sc.settings', {}) };
+  let log = load('sc.log', []);
+  let active = load('sc.active', null);
+  let after = load('sc.after', 'store');
+  let lastInfo = {};
+  const FIELDS = ['pay', 'tip', 'est', 'miles', 'items', 'drops', 'toStore'];
+
+  const money = (n) => '$' + (Math.round(n * 100) / 100).toFixed(2);
+  const fmtMin = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`; };
+  const num = (id) => { const v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) ? v : null; };
+  const status = (msg, err) => { const el = $('status'); el.textContent = msg || ''; el.classList.toggle('err', !!err); };
+
+  // ---------- Calibration ----------
+  function calibFactor() {
+    const r = log.filter(e => e.ratio).slice(-10).map(e => e.ratio).sort((a, b) => a - b);
+    if (!S.autoCal || r.length < 3) return { f: 1, n: r.length };
+    const mid = Math.floor(r.length / 2);
+    return { f: r.length % 2 ? r[mid] : (r[mid - 1] + r[mid]) / 2, n: r.length };
+  }
+
+  // ---------- Core math ----------
+  function compute() {
+    const pay = num('pay');
+    if (pay == null || pay <= 0) return null;
+    const tip = num('tip') || 0, items = num('items') || 0, drops = Math.max(1, num('drops') || 1);
+    const est = num('est'), miles = num('miles') || 0, toStore = num('toStore') || 0;
+    const mph = Math.max(5, S.mph);
+
+    const coreRaw = est != null && est > 0
+      ? est
+      : S.fixedMin + items * S.minPerItem + drops * S.minPerDrop + miles / mph * 60;
+    const cal = calibFactor();
+    const core = coreRaw * cal.f;
+    const retPct = { store: S.retStore, near: S.retNear, home: 0 }[after] / 100;
+    const retMi = miles * retPct;
+    const toStoreMin = toStore / mph * 60;
+    const retMin = retMi / mph * 60;
+    const total = core + toStoreMin + retMin;
+    const hrs = total / 60;
+    const effPay = pay + tip * S.tipPct / 100;
+    const rate = effPay / hrs, baseRate = pay / hrs;
+    const totMi = miles + toStore + retMi;
+    const perMile = totMi > 0 ? effPay / totMi : null;
+    const yellowAt = S.target * S.yellowPct / 100;
+    const verdict = rate >= S.target ? 'green' : rate >= yellowAt ? 'yellow' : 'red';
+    return { pay, tip, items, drops, est, miles, toStore, coreRaw, core, cal, retMi, retMin, toStoreMin,
+             total, effPay, rate, baseRate, totMi, perMile, verdict, yellowAt, usedEst: est != null && est > 0 };
+  }
+
+  function render() {
+    const r = compute();
+    const v = $('verdict');
+    v.classList.remove('green', 'yellow', 'red');
+    const chips = $('vChips'), br = $('vBreak');
+    chips.innerHTML = '';
+    if (!r) {
+      $('vWord').textContent = 'ENTER AN OFFER';
+      $('vRate').textContent = '$—/hr';
+      $('vSub').textContent = `Target ${money(S.target).replace('.00', '')}/hr · Screenshot, paste, or type below`;
+      br.classList.add('hidden');
+      return;
+    }
+    v.classList.add(r.verdict);
+    $('vWord').textContent = { green: 'TAKE IT', yellow: 'MAYBE', red: 'PASS' }[r.verdict];
+    $('vRate').textContent = `$${r.rate.toFixed(0)}/hr`;
+    const free = new Date(Date.now() + r.total * 60000);
+    $('vSub').textContent = `~${fmtMin(r.total)} · ${money(r.effPay)}${r.tip ? ' incl. tip' : ''} · free ≈ ${free.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+
+    const add = (t, cls) => { const c = document.createElement('span'); c.className = 'chip ' + (cls || ''); c.textContent = t; chips.appendChild(c); };
+    if (r.perMile != null) add(`$${r.perMile.toFixed(2)}/mi · ${r.totMi.toFixed(0)} mi total`, r.perMile < S.perMileMin ? 'warn' : '');
+    if (r.tip && S.tipPct > 0) add(`Without tip: $${r.baseRate.toFixed(0)}/hr`, r.baseRate < r.yellowAt ? 'warn' : '');
+    if (!r.usedEst) add('No Shipt estimate: using item model', 'warn');
+    if (r.cal.f !== 1) add(`Adjusted ×${r.cal.f.toFixed(2)} to your speed`);
+
+    br.classList.remove('hidden');
+    const rows = [
+      [r.usedEst ? `Shop + deliver (Shipt ${Math.round(r.coreRaw)} min${r.cal.f !== 1 ? ' × ' + r.cal.f.toFixed(2) : ''})` : 'Shop + deliver (item model)', fmtMin(r.core)],
+    ];
+    if (r.toStore) rows.push([`Drive to store (${r.toStore} mi)`, fmtMin(r.toStoreMin)]);
+    rows.push([{ store: 'Drive back to store', near: 'Partial drive back', home: 'Drive back (heading home)' }[after] + ` (${r.retMi.toFixed(1)} mi)`, fmtMin(r.retMin)]);
+    rows.push(['Total', fmtMin(r.total)]);
+    br.innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
+  }
+
+  // ---------- OCR parsing (Shipt offer card) ----------
+  function parseOffer(raw) {
+    const text = String(raw || '').replace(/\r/g, '');
+    const flat = text.replace(/\s+/g, ' ');
+    const out = {};
+
+    // Estimated tip, e.g. "$4 est tip", "+ $4.00 est. tip"
+    let tipIdx = -1, m;
+    m = flat.match(/[$S]\s?(\d{1,3}(?:[.,]\d{2})?)\s*(?:est(?:imated)?\.?\s*)?tips?\b/i);
+    if (m) { out.tip = parseFloat(m[1].replace(',', '.')); tipIdx = m.index; }
+
+    // Pay: first money amount with cents that isn't the tip. Prefer real "$" over OCR'd "S".
+    for (const re of [/\$\s?(\d{1,3}[.,]\d{2})\b/g, /(?:^|\s)S\s?(\d{1,3}[.,]\d{2})\b/g]) {
+      for (const mm of flat.matchAll(re)) {
+        if (mm.index === tipIdx || (tipIdx >= 0 && Math.abs(mm.index - tipIdx) < 2)) continue;
+        out.pay = parseFloat(mm[1].replace(',', '.')); break;
+      }
+      if (out.pay != null) break;
+    }
+
+    // Items, e.g. "7 + 5 total items" or "4 total items"
+    m = flat.match(/((?:\d{1,3}\s*\+\s*)*\d{1,3})\s*total\s*items?/i) || flat.match(/(\d{1,3})\s*items?\b/i);
+    if (m) {
+      const parts = m[1].split('+').map(s => parseInt(s, 10)).filter(n => !isNaN(n));
+      out.items = parts.reduce((a, b) => a + b, 0);
+      if (parts.length > 1) out.drops = parts.length;
+    }
+    if (!out.drops) {
+      m = flat.match(/claim\s*orders?\s*\(\s*(\d{1,2})\s*\)/i);
+      if (m) out.drops = parseInt(m[1], 10);
+      else if (/claim\s*order\b/i.test(flat)) out.drops = 1;
+    }
+
+    // Shipt estimate, e.g. "56 min est", "1 hr 10 min est", "1 hr est"
+    m = flat.match(/(?:(\d{1,2})\s*h(?:ou)?rs?\.?\s*)?(\d{1,3})\s*min(?:ute)?s?\.?\s*est/i);
+    if (m) out.est = (parseInt(m[1] || '0', 10)) * 60 + parseInt(m[2], 10);
+    else if ((m = flat.match(/(\d{1,2})\s*h(?:ou)?rs?\.?\s*est/i))) out.est = parseInt(m[1], 10) * 60;
+
+    // Miles: prefer the line with the estimate / items
+    const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+    const estLine = lines.find(l => /min\s*est|total\s*items/i.test(l));
+    const miRe = /(\d{1,3}(?:[.,]\d{1,2})?)\s*m[il1|]\b/i;
+    m = (estLine && estLine.match(miRe)) || flat.match(/(\d{1,3}(?:[.,]\d{1,2})?)\s*mi\b/i);
+    if (m) out.miles = parseFloat(m[1].replace(',', '.'));
+
+    // Extras
+    const si = lines.findIndex(l => /shop\s*at/i.test(l));
+    if (si >= 0 && lines[si + 1]) out.store = lines[si + 1].replace(/^[^A-Za-z0-9]+/, '').trim();
+    m = flat.match(/deliver\s+(\d{1,2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?)\s*[–—\-~]\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?)/i);
+    if (m) out.window = `${m[1].trim()}–${m[2].trim()}`;
+    out.promo = /promo/i.test(flat);
+    out.earlyOk = /(?:early|arly|ary)\s*ok\b/i.test(flat);
+    return out;
+  }
+
+  function applyParsed(p, raw) {
+    $('rawText').textContent = raw || '(empty)';
+    FIELDS.forEach(f => { $(f).value = ''; fieldEl(f).classList.remove('missing', 'filled'); });
+    const keys = ['pay', 'tip', 'est', 'miles', 'items', 'drops'];
+    keys.forEach(k => { if (p[k] != null) { $(k).value = p[k]; fieldEl(k).classList.add('filled'); } });
+    const missing = ['pay', 'est', 'miles'].filter(k => p[k] == null);
+    missing.forEach(k => fieldEl(k).classList.add('missing'));
+    lastInfo = { store: p.store, window: p.window, promo: p.promo, earlyOk: p.earlyOk };
+    renderInfo();
+    if (p.pay == null && p.est == null && p.miles == null) status("Couldn't find offer details. Enter them by hand.", true);
+    else status(missing.length ? `Read it. Couldn't find: ${missing.join(', ')}. Fill in the yellow box.` : 'Read it ✓ Check the numbers.');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  const fieldEl = (f) => document.querySelector(`.field[data-f="${f}"]`);
+
+  function renderInfo() {
+    const bits = [];
+    if (lastInfo.store) bits.push(`<b>${esc(lastInfo.store)}</b>`);
+    if (lastInfo.window) bits.push(`Deliver ${esc(lastInfo.window)}`);
+    if (lastInfo.promo) bits.push('Promo included');
+    if (lastInfo.earlyOk) bits.push('Early OK');
+    $('offerInfo').innerHTML = bits.join(' · ');
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- OCR engine (runs on your phone, nothing uploaded) ----------
+  let workerP = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = res; s.onerror = () => rej(new Error('Could not load the text reader. Check your connection.'));
+      document.head.appendChild(s);
+    });
+  }
+  function getWorker() {
+    if (!workerP) workerP = loadTesseract().then(() => Tesseract.createWorker('eng')).catch(e => { workerP = null; throw e; });
+    return workerP;
+  }
+  async function blobToCanvas(blob) {
+    const bmp = await createImageBitmap(blob);
+    const scale = Math.min(1, 1400 / bmp.width);
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return c;
+  }
+  async function ocrBlob(blob) {
+    const t0 = performance.now();
+    status('Reading screenshot…');
+    const [canvas, worker] = await Promise.all([blobToCanvas(blob), getWorker()]);
+    const { data } = await worker.recognize(canvas);
+    status(`Read in ${((performance.now() - t0) / 1000).toFixed(1)}s`);
+    return data.text;
+  }
+  async function handleImage(blob) {
+    try { const text = await ocrBlob(blob); applyParsed(parseOffer(text), text); }
+    catch (e) { status(e.message || 'Could not read that image', true); }
+  }
+  window.ShiptCheck = { parseOffer, handleImage }; // for testing
+
+  $('fileIn').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleImage(f);
+    e.target.value = '';
+  });
+
+  $('pasteBtn').addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+        for (const it of items) {
+          const img = it.types.find(t => t.startsWith('image/'));
+          if (img) return handleImage(await it.getType(img));
+          if (it.types.includes('text/plain')) {
+            const t = await (await it.getType('text/plain')).text();
+            return applyParsed(parseOffer(t), t);
+          }
+        }
+      }
+      const t = await navigator.clipboard.readText();
+      if (t) applyParsed(parseOffer(t), t); else status('Clipboard is empty', true);
+    } catch (e) { status('Nothing to paste, or paste was not allowed', true); }
+  });
+  document.addEventListener('paste', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    const items = [...(e.clipboardData?.items || [])];
+    const img = items.find(i => i.type.startsWith('image/'));
+    if (img) { e.preventDefault(); handleImage(img.getAsFile()); return; }
+    const t = e.clipboardData?.getData('text/plain');
+    if (t) { e.preventDefault(); applyParsed(parseOffer(t), t); }
+  });
+
+  // From the Back Tap Shortcut: page.html#ocr=<url-encoded text>
+  function checkHash() {
+    const h = location.hash;
+    if (!h.startsWith('#ocr=')) return;
+    let t = h.slice(5);
+    try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch {}
+    history.replaceState(null, '', location.pathname + location.search);
+    applyParsed(parseOffer(t), t);
+  }
+  window.addEventListener('hashchange', checkHash);
+
+  // ---------- Inputs ----------
+  FIELDS.forEach(f => $(f).addEventListener('input', () => { fieldEl(f).classList.remove('missing'); render(); }));
+  document.querySelectorAll('#afterSeg button').forEach(b => b.addEventListener('click', () => {
+    after = b.dataset.v; save('sc.after', after); renderSeg(); render();
+  }));
+  function renderSeg() { document.querySelectorAll('#afterSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === after)); }
+  $('clearBtn').addEventListener('click', () => {
+    FIELDS.forEach(f => { $(f).value = ''; fieldEl(f).classList.remove('missing', 'filled'); });
+    lastInfo = {}; renderInfo(); status(''); render();
+  });
+
+  // ---------- Timer + log ----------
+  let tick = null;
+  $('claimBtn').addEventListener('click', () => {
+    const r = compute();
+    if (!r) { status('Enter the pay first', true); return; }
+    if (active && !confirm('An order is already being timed. Replace it?')) return;
+    active = { start: Date.now(), pay: r.pay, tip: r.tip, effPay: r.effPay, coreRaw: r.coreRaw,
+               other: r.toStoreMin + r.retMin, predTotal: r.total, predRate: r.rate, store: lastInfo.store || '',
+               drops: r.drops, items: r.items, miles: r.miles };
+    save('sc.active', active); renderActive();
+  });
+  function renderActive() {
+    $('active').classList.toggle('hidden', !active);
+    clearInterval(tick);
+    if (!active) return;
+    $('activeLabel').textContent = `${money(active.pay)}${active.tip ? ' + ' + money(active.tip) + ' tip' : ''}${active.store ? ' · ' + active.store : ''}`;
+    $('activePred').textContent = `Predicted ${fmtMin(active.predTotal)}`;
+    const upd = () => {
+      const s = Math.floor((Date.now() - active.start) / 1000);
+      $('activeTimer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    };
+    upd(); tick = setInterval(upd, 1000);
+  }
+  $('cancelActive').addEventListener('click', () => { if (confirm('Stop timing this order without saving?')) { active = null; save('sc.active', null); renderActive(); } });
+  $('doneBtn').addEventListener('click', () => {
+    $('doneMin').value = Math.max(1, Math.round((Date.now() - active.start) / 60000));
+    $('donePay').value = (active.pay + (active.tip || 0)).toFixed(2);
+    $('doneDlg').showModal();
+  });
+  $('doneCancel').addEventListener('click', () => $('doneDlg').close());
+  $('doneSave').addEventListener('click', () => {
+    const min = parseFloat($('doneMin').value), pay = parseFloat($('donePay').value);
+    if (!(min > 0) || !(pay >= 0)) return;
+    let ratio = null;
+    const coreActual = min - active.other;
+    if (active.coreRaw > 0 && coreActual > 0) ratio = Math.min(2.5, Math.max(0.5, coreActual / active.coreRaw));
+    log.push({ t: active.start, min, pay, predTotal: active.predTotal, ratio, store: active.store, drops: active.drops, items: active.items, miles: active.miles });
+    if (log.length > 500) log = log.slice(-500);
+    save('sc.log', log);
+    active = null; save('sc.active', null);
+    $('doneDlg').close(); renderActive(); renderLog(); render();
+  });
+
+  function renderLog() {
+    const today = new Date().toDateString();
+    const td = log.filter(e => new Date(e.t).toDateString() === today);
+    const sumPay = td.reduce((a, e) => a + e.pay, 0), sumMin = td.reduce((a, e) => a + e.min, 0);
+    $('todaySummary').textContent = td.length ? `Today ${money(sumPay)} · ${fmtMin(sumMin)} · $${(sumPay / (sumMin / 60)).toFixed(0)}/hr` : '';
+    const cal = calibFactor();
+    $('calibNote').textContent = cal.n < 3
+      ? `Time ${3 - cal.n} more order${3 - cal.n === 1 ? '' : 's'} and the app will start adjusting Shipt's estimates to your real speed.`
+      : (S.autoCal ? `Your orders take ×${cal.f.toFixed(2)} Shipt's estimate (last ${cal.n} orders). Applied to every offer.` : 'Learning is off.');
+    const list = log.slice(-30).reverse();
+    $('logList').innerHTML = list.length ? list.map(e => {
+      const d = new Date(e.t);
+      const rate = e.pay / (e.min / 60);
+      const col = rate >= S.target ? 'var(--green)' : rate >= S.target * S.yellowPct / 100 ? 'var(--yellow)' : 'var(--red)';
+      return `<div class="log-item"><div>${money(e.pay)} · ${fmtMin(e.min)}<div class="meta">${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${e.store ? ' · ' + esc(e.store) : ''} · predicted ${fmtMin(e.predTotal)}</div></div><div class="r" style="color:${col}">$${rate.toFixed(0)}/hr</div><button class="x" data-t="${e.t}" aria-label="Delete">×</button></div>`;
+    }).join('') : '<div class="muted" style="padding-top:6px">No orders yet. Tap "Claimed" after you accept one.</div>';
+    $('logList').querySelectorAll('.x').forEach(b => b.addEventListener('click', () => {
+      if (!confirm('Delete this log entry?')) return;
+      log = log.filter(e => String(e.t) !== b.dataset.t); save('sc.log', log); renderLog(); render();
+    }));
+  }
+
+  // ---------- Settings ----------
+  const dlg = $('settingsDlg');
+  $('openSettings').addEventListener('click', () => {
+    dlg.querySelectorAll('[data-s]').forEach(i => { if (i.type === 'checkbox') i.checked = !!S[i.dataset.s]; else i.value = S[i.dataset.s]; });
+    $('shortcutUrl').textContent = location.origin + location.pathname + '#ocr=';
+    dlg.showModal();
+  });
+  dlg.querySelectorAll('[data-s]').forEach(i => i.addEventListener('input', () => {
+    const k = i.dataset.s;
+    if (i.type === 'checkbox') S[k] = i.checked;
+    else { const v = parseFloat(i.value); if (isFinite(v)) S[k] = v; }
+    save('sc.settings', S); render(); renderLog();
+  }));
+  $('closeSettings').addEventListener('click', () => dlg.close());
+  $('copyUrl').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('shortcutUrl').textContent); $('copyUrl').textContent = 'Copied'; } catch {}
+  });
+  $('resetCal').addEventListener('click', () => {
+    if (!confirm('Forget what the app learned about your speed? Your log stays.')) return;
+    log.forEach(e => e.ratio = null); save('sc.log', log); render(); renderLog();
+  });
+  $('clearLog').addEventListener('click', () => {
+    if (!confirm('Delete every logged order? This cannot be undone.')) return;
+    log = []; save('sc.log', log); render(); renderLog();
+  });
+
+  // ---------- Start ----------
+  renderSeg(); render(); renderLog(); renderActive(); checkHash();
+  // Warm up the text reader in the background so the first screenshot is fast.
+  setTimeout(() => getWorker().catch(() => {}), 1200);
+})();
+</script>
+</body>
+</html>
