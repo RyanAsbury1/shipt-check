@@ -402,10 +402,13 @@
   }
   async function blobToCanvas(blob) {
     const bmp = await createImageBitmap(blob);
+    // Skip the top quarter (status bar and map) for a faster read: the offer details are below it.
+    const top = bmp.height > bmp.width * 1.5 ? Math.round(bmp.height * 0.25) : 0;
+    const srcH = bmp.height - top;
     const scale = Math.min(1, 1400 / bmp.width);
     const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(srcH * scale);
+    c.getContext('2d').drawImage(bmp, 0, top, bmp.width, srcH, 0, 0, c.width, c.height);
     return c;
   }
   async function ocrBlob(blob) {
@@ -458,12 +461,23 @@
   function checkHash() {
     const h = location.hash;
     if (!h.startsWith('#ocr=')) return;
-    let t = h.slice(5);
-    try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch {}
+    // Keep "+" as-is: the Shortcut's URL Encode can leave "7 + 5 total items" unencoded.
+    const t = safeDecode(h.slice(5));
     history.replaceState(null, '', location.pathname + location.search);
+    if (!t.trim()) { status('The Shortcut sent no text. Make sure the Shipt offer is on screen when you tap.', true); return; }
     applyParsed(parseOffer(t), t);
   }
+  // Decode %XX runs one at a time, so a single bad sequence can't wipe out the whole offer.
+  function safeDecode(s) {
+    try { return decodeURIComponent(s); } catch {}
+    return s.replace(/(?:%[0-9A-Fa-f]{2})+/g, run => {
+      try { return decodeURIComponent(run); } catch { return ' '; }
+    });
+  }
   window.addEventListener('hashchange', checkHash);
+  // iOS can bring back a frozen tab without re-running the page. Check for new offer text then too.
+  window.addEventListener('pageshow', checkHash);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkHash(); });
 
   // ---------- Inputs ----------
   FIELDS.forEach(f => $(f).addEventListener('input', () => { fieldEl(f).classList.remove('missing'); render(); }));
@@ -568,9 +582,18 @@
   });
 
   // ---------- Start ----------
+  const openedByShortcut = location.hash.startsWith('#ocr=');
   renderSeg(); render(); renderLog(); renderActive(); checkHash();
-  // Warm up the text reader in the background so the first screenshot is fast.
-  setTimeout(() => getWorker().catch(() => {}), 1200);
+  // The in-app text reader is a few MB. The Shortcut path never needs it (iPhone reads the text),
+  // so only warm it up on a normal open, or the moment you touch Screenshot / Paste.
+  const warm = () => getWorker().catch(() => {});
+  if (!openedByShortcut) setTimeout(warm, 3000);
+  ['pointerdown', 'touchstart'].forEach(ev => {
+    document.querySelector('label[for="fileIn"]').addEventListener(ev, warm, { once: true, passive: true });
+    $('pasteBtn').addEventListener(ev, warm, { once: true, passive: true });
+  });
+  // Keep a copy of the app on the phone so it opens instantly even with weak signal.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
 </body>
