@@ -29,12 +29,12 @@ after uploading.
 
 ## 2a. Banner Shortcut (recommended)
 
-Shows the verdict as a notification on top of Shipt, e.g. `🔴 PASS $12/hr · ~75 min · $0.70/mi`.
+Shows the $/hr as a banner on top of Shipt, e.g. `$31/hr`.
 Safari never opens, so nothing slows down after repeated taps.
 
-Open the app → ⚙︎ Settings → **🔔 Banner Shortcut setup**. It lists every step and has a **Copy** button
-for each pattern and formula (built from your settings), so you paste them into Shortcuts instead of typing.
-It also has an optional heading-home version for Triple Tap, and a box to try the formulas on offer text.
+Open the app → ⚙︎ Settings → **🔔 Banner Shortcut setup**. It walks through a six-action Shortcut
+with two **Copy** buttons (built from your settings), so you paste instead of typing.
+It also has an optional last-order-of-the-day version for Triple Tap.
 
 ## 2b. Older: Back Tap Shortcut that opens the app in Safari
 

@@ -91,6 +91,10 @@
   .cbox button { padding: 8px 12px; font-size: 14px; }
   ol ol { padding-left: 18px; margin: 4px 0; }
   ol { padding-left: 20px; font-size: 14px; } ol li { margin: 4px 0; }
+  ol.steps { font-size: 16px; line-height: 1.4; padding-left: 24px; } ol.steps > li { margin: 12px 0; }
+  ol.steps .cbox code { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
+  ol.steps .cbox .cl { font-size: 14px; color: var(--text); }
+  ol.steps .cbox button { font-weight: 600; }
   code { background: #0006; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; word-break: break-all; }
   .hidden { display: none !important; }
   input[type=file] { display: none; }
@@ -205,7 +209,7 @@
 
   <h3>Back Tap Shortcut</h3>
   <button style="width:100%" id="openBanner">🔔 Banner Shortcut setup (recommended)</button>
-  <p class="muted">Shows the verdict as a notification on top of Shipt. Safari never opens.</p>
+  <p class="muted">Double-tap the back of your phone on an offer and $/hr pops up as a banner over Shipt.</p>
   <details><summary>Older: Shortcut that opens this page in Safari</summary>
   <ol>
     <li>Open the <b>Shortcuts</b> app → <b>+</b> → name it <b>Shipt Check</b>.</li>
@@ -220,63 +224,43 @@
   </details>
 
   <button class="primary" style="width:100%; margin-top:12px" id="closeSettings">Done</button>
-  <p class="muted" style="text-align:center; margin:10px 0 0">Version 2026-12-22 · banner</p>
+  <p class="muted" style="text-align:center; margin:10px 0 0">Version 2026-12-23 · simple banner</p>
 </dialog>
 
 <!-- Banner Shortcut guide -->
 <dialog id="bannerDlg">
   <h2>🔔 Banner Shortcut</h2>
-  <p class="muted">Double-tap the back of your phone on a Shipt offer and a banner pops up over Shipt, e.g.
-    <b>🔴 PASS $12/hr · ~75 min · $0.70/mi</b>. Build it once in the <b>Shortcuts</b> app. For every box below, tap
-    <b>Copy</b> here, then paste in Shortcuts. Don't type them.</p>
-  <p class="muted" id="bnSettings"></p>
+  <p>On a Shipt offer, double-tap the back of your phone and a banner pops up, like <b>$31/hr</b>.</p>
+  <p class="muted">You set it up once in the <b>Shortcuts</b> app, in about 5 minutes. Keep this page open: you'll come back here to copy two things.</p>
 
-  <h3>Copy boxes</h3>
-  <div class="cbox"><div class="cl">Pattern (same for all three Replace Text steps)</div><code id="bnPattern"></code><button data-copy="bnPattern">Copy</button></div>
-  <div class="cbox"><div class="cl">Rate formula</div><code id="bnRate"></code><button data-copy="bnRate">Copy</button></div>
-  <div class="cbox"><div class="cl">Minutes formula</div><code id="bnMin"></code><button data-copy="bnMin">Copy</button></div>
-  <div class="cbox"><div class="cl">Per-mile formula</div><code id="bnMile"></code><button data-copy="bnMile">Copy</button></div>
-
-  <h3>Build it</h3>
-  <ol>
-    <li>Open <b>Shortcuts</b> → <b>+</b> → tap the name at the top → <b>Rename</b> → <b>Shipt Banner</b>.</li>
-    <li>Add <b>Take Screenshot</b>.</li>
-    <li>Add <b>Extract Text from Image</b> (it should say "from Screenshot").</li>
-    <li>Add <b>Set Variable</b>. Tap "Variable Name" and type <b>Offer</b>. It should say "to Text".</li>
-    <li><b>The rate:</b>
-      <ol type="a">
-        <li>Add <b>Replace Text</b>. Tap the <b>›</b> arrow on it and turn on <b>Regular Expression</b>.</li>
-        <li>Tap the first blue word ("Hello") and paste the <b>Pattern</b>.</li>
-        <li>Tap the second ("World") and paste the <b>Rate formula</b>.</li>
-        <li>Tap the last one, choose <b>Select Variable</b>, and pick <b>Offer</b>.</li>
-        <li>Add <b>Calculate Expression</b>. Tap its box, then tap <b>Updated Text</b> in the bar above the keyboard.</li>
-        <li>Add <b>Round Number</b> (leave it on "Ones Place").</li>
-        <li>Add <b>Set Variable</b> and name it <b>Rate</b>.</li>
-      </ol></li>
-    <li><b>The minutes:</b> repeat a–g, but paste the <b>Minutes formula</b> in step c, and name the variable <b>Minutes</b>. In step d, make sure "in" is <b>Offer</b> again.</li>
-    <li><b>The per-mile:</b> repeat a–g with the <b>Per-mile formula</b>. In step f change "Ones Place" to <b>Hundredths</b>. Name the variable <b>PerMile</b>. "in" must be <b>Offer</b>.</li>
-    <li>Add <b>If</b>. Tap "Input" → <b>Rate</b>. Tap "Condition" → <b>is greater than or equal to</b>. Tap "Number" → type <b id="bnTarget">25</b>.</li>
-    <li>Add <b>Text</b>, type <b>🟢 TAKE IT</b>, and drag it to sit right under <b>If</b>.</li>
-    <li>Add another <b>Text</b>, type <b>🔴 PASS</b>, and drag it right under <b>Otherwise</b>.</li>
-    <li>At the very bottom, under <b>End If</b>, add <b>Show Notification</b>. Tap its text, delete "Hello World!", and build:
-      <b>[If Result]</b> $<b>[Rate]</b>/hr · ~<b>[Minutes]</b> min · $<b>[PerMile]</b>/mi.
-      The bracketed ones are blue variables: insert them from the bar above the keyboard (tap <b>Select Variable</b> if one isn't shown).</li>
-    <li>Tap <b>Done</b>. Then iPhone <b>Settings → Accessibility → Touch → Back Tap → Double Tap</b> → <b>Shipt Banner</b>.</li>
+  <ol class="steps">
+    <li>Open <b>Shortcuts</b> and tap <b>+</b> at the top right.</li>
+    <li>Tap <b>Search Actions</b> at the bottom, type <b>Take Screenshot</b>, and tap it.</li>
+    <li>Search for <b>Extract Text from Image</b> and tap it.</li>
+    <li>Search for <b>Replace Text</b> and tap it. It says "Replace <b>Hello</b> with <b>World</b>".
+      <div class="cbox"><div class="cl">Tap Copy 1, go to Shortcuts, tap <b>Hello</b>, and paste.</div><code id="bnPattern"></code><button data-copy="bnPattern">Copy 1</button></div>
+      <div class="cbox"><div class="cl">Tap Copy 2, go to Shortcuts, tap <b>World</b>, and paste.</div><code id="bnRate"></code><button data-copy="bnRate">Copy 2</button></div>
+      Then tap the small <b>›</b> on the right of that step and turn on <b>Regular Expression</b>.</li>
+    <li>Search for <b>Calculate Expression</b> and tap it. It should say <b>Updated Text</b>. If it doesn't, tap its box and pick <b>Updated Text</b> just above the keyboard.</li>
+    <li>Search for <b>Round Number</b> and tap it. Leave it as it is.</li>
+    <li>Search for <b>Show Notification</b> and tap it. Tap <b>Hello World!</b> and delete it. Type <b>$</b>, tap <b>Rounded Number</b> just above the keyboard, then type <b>/hr</b>.</li>
+    <li>Tap the name at the very top → <b>Rename</b> → type <b>Shipt Banner</b>. Tap <b>Done</b>.</li>
+    <li>In your iPhone's <b>Settings</b> app: <b>Accessibility → Touch → Back Tap → Double Tap</b> → pick <b>Shipt Banner</b>.</li>
   </ol>
-  <p class="muted"><b>Test it:</b> open one of your Shipt screenshots in Photos and double-tap the back. The first time, tap
-    <b>Always Allow</b>. No banner? Check <b>Settings → Notifications → Shortcuts</b> is allowed with Banners, and that a Focus mode isn't hiding it.
-    An error about "Calculate Expression" means the screen didn't look like a Shipt offer.</p>
+  <p><b>Try it:</b> open a Shipt offer and double-tap the back of your phone. The first time, tap <b>Allow</b> on any pop-up.</p>
 
-  <h3>Optional: heading-home version on Triple Tap</h3>
-  <p class="muted">For your last order of the day, when you won't drive back: in Shortcuts, long-press <b>Shipt Banner</b> → <b>Duplicate</b>,
-    rename it <b>Shipt Banner Home</b>, and swap in these three formulas. Then set <b>Back Tap → Triple Tap</b> to it.</p>
-  <div class="cbox"><div class="cl">Home: rate formula</div><code id="bnRateH"></code><button data-copy="bnRateH">Copy</button></div>
-  <div class="cbox"><div class="cl">Home: minutes formula</div><code id="bnMinH"></code><button data-copy="bnMinH">Copy</button></div>
-  <div class="cbox"><div class="cl">Home: per-mile formula</div><code id="bnMileH"></code><button data-copy="bnMileH">Copy</button></div>
-
-  <details style="margin-top:12px"><summary>Try it here first (paste offer text)</summary>
-    <textarea id="bnTry" rows="5" style="width:100%;margin-top:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;padding:8px" placeholder="Paste text copied from a Shipt screenshot (Photos → press and hold on the text → Select All → Copy)"></textarea>
-    <pre id="bnTryOut">The result appears here, worked out exactly the way the Shortcut will.</pre>
+  <details><summary>Not working?</summary>
+    <ul class="muted">
+      <li><b>No banner:</b> iPhone Settings → Notifications → Shortcuts → turn on Allow Notifications. Also make sure a Focus mode isn't on.</li>
+      <li><b>An error pop-up:</b> the whole offer wasn't on screen. It needs the pay, the "min est" line and the miles.</li>
+      <li><b>You changed this app's Settings</b> (mph, drive back, tip): do the Copy 2 step again, pasting over the old text.</li>
+    </ul>
+  </details>
+  <details><summary>Optional: a version for your last order of the day</summary>
+    <p class="muted">This one leaves out the drive back to the store. In Shortcuts, press and hold <b>Shipt Banner</b> → <b>Duplicate</b>.
+      Open the copy, rename it <b>Shipt Banner Home</b>, and paste Copy 3 over the text you pasted from Copy 2.
+      Then set <b>Back Tap → Triple Tap</b> to it.</p>
+    <div class="cbox"><div class="cl">Home version</div><code id="bnRateH"></code><button data-copy="bnRateH">Copy 3</button></div>
   </details>
 
   <button class="primary" style="width:100%; margin-top:12px" id="closeBanner">Done</button>
@@ -665,21 +649,15 @@
       cal,
     };
   }
-  // Same steps as the Shortcut, for the Try-it box and for testing.
-  function runBanner(text, F = bannerFormulas()) {
+  // Same steps as the Shortcut, for testing: returns the banner text the Shortcut would show.
+  function runBanner(text, F = bannerFormulas(), home = false) {
     const re = new RegExp(F.pattern.replace('(?s)', ''), 's');
     if (!re.test(text)) return null;
-    const calc = (tpl) => {
-      const expr = text.replace(re, tpl);
-      if (!/^[\d.+\-*/() ]+$/.test(expr)) return { expr, value: NaN };
-      const clean = expr.replace(/(^|[^\d.])0+(?=\d)/g, '$1'); // calculator-style: 04 = 4
-      let value = NaN; try { value = Function(`return (${clean})`)(); } catch {}
-      return { expr, value };
-    };
-    const rate = calc(F.rate), min = calc(F.min), mile = calc(F.mile);
-    const verdict = Math.round(rate.value) >= S.target ? '🟢 TAKE IT' : '🔴 PASS';
-    return { rate, min, mile,
-      banner: `${verdict} $${Math.round(rate.value)}/hr · ~${Math.round(min.value)} min · $${(Math.round(mile.value * 100) / 100).toFixed(2)}/mi` };
+    const expr = text.replace(re, home ? F.rateH : F.rate);
+    if (!/^[\d.+\-*/() ]+$/.test(expr)) return { expr, value: NaN, banner: null };
+    const clean = expr.replace(/(^|[^\d.])0+(?=\d)/g, '$1'); // calculator-style: 04 = 4
+    let value = NaN; try { value = Function(`return (${clean})`)(); } catch {}
+    return { expr, value, banner: `$${Math.round(value)}/hr` };
   }
   window.ShiptCheck.runBanner = runBanner;
   window.ShiptCheck.bannerFormulas = bannerFormulas;
@@ -687,26 +665,14 @@
   function fillBanner() {
     const F = bannerFormulas();
     $('bnPattern').textContent = F.pattern;
-    $('bnRate').textContent = F.rate; $('bnMin').textContent = F.min; $('bnMile').textContent = F.mile;
-    $('bnRateH').textContent = F.rateH; $('bnMinH').textContent = F.minH; $('bnMileH').textContent = F.mileH;
-    $('bnTarget').textContent = S.target;
-    $('bnSettings').textContent = `Built from your settings: target $${S.target}/hr · drive back ${S.retStore}% of miles at ${S.mph} mph · tip counted ${S.tipPct}%` +
-      (F.cal !== 1 ? ` · your speed ×${F.cal.toFixed(2)}` : '') + '. If you change these later, re-copy the formulas into the Shortcut.';
-    tryBanner();
+    $('bnRate').textContent = F.rate;
+    $('bnRateH').textContent = F.rateH;
   }
-  function tryBanner() {
-    const t = $('bnTry').value;
-    if (!t.trim()) return;
-    const r = runBanner(t);
-    $('bnTryOut').textContent = r
-      ? `${r.banner}\n\nRate:     ${r.rate.expr}\nMinutes:  ${r.min.expr}\nPer mile: ${r.mile.expr}`
-      : "Didn't find an offer in that text (needs a $ pay amount, \"min est\" and \"mi\"). The Shortcut would show an error.";
-  }
-  $('bnTry').addEventListener('input', tryBanner);
   $('openBanner').addEventListener('click', () => { fillBanner(); $('bannerDlg').showModal(); });
   $('closeBanner').addEventListener('click', () => $('bannerDlg').close());
   $('bannerDlg').querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Copy', 1500); }
+    const label = b.dataset.label || (b.dataset.label = b.textContent);
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = label, 1500); }
     catch { b.textContent = 'Copy failed'; }
   }));
   $('copyUrl').addEventListener('click', async () => {
