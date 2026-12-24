@@ -88,6 +88,63 @@
   code { background: #0006; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; word-break: break-all; }
   .hidden { display: none !important; }
   input[type=file] { display: none; }
+
+  /* Log: tap a row to edit it */
+  .log-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 2px 5px; }
+  .log-head .label-sm { margin: 0; }
+  .log-head button { padding: 6px 12px; font-size: 14px; }
+  .log-item.tap { grid-template-columns: 1fr auto 18px; cursor: pointer; outline: none; }
+  .log-item.tap:active { background: #ffffff08; }
+  .log-item.tap:focus-visible { box-shadow: 0 0 0 2px var(--blue); }
+  .log-item .chev { color: var(--dim); font-size: 20px; text-align: right; }
+  #logMore { width: 100%; margin-top: 8px; font-size: 14px; padding: 8px; }
+  .nudge { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px;
+    border: 1px solid var(--yellow); border-radius: 10px; padding: 6px 6px 6px 10px; margin-bottom: 8px; }
+  .nudge button { padding: 6px 10px; font-size: 13.5px; flex: none; }
+
+  /* Order dialog (finish / edit / add) */
+  .field input.txt { font-size: 17px; font-weight: 500; }
+  .od-err { color: var(--red); font-size: 13px; min-height: 18px; margin-top: 6px; }
+
+  /* Stats dialog */
+  #statsDlg { width: min(520px, calc(100vw - 12px)); max-height: 94vh; padding-top: 12px; }
+  .stats-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .stats-top h2 { margin: 0; }
+  .stats-top button { padding: 6px 14px; font-size: 14px; }
+  .hero { text-align: center; padding: 14px 0 6px; }
+  .hero .v { font-size: 52px; font-weight: 800; line-height: 1.05; }
+  .hero .l { font-size: 13px; color: var(--dim); margin-top: 2px; }
+  .pill { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; padding: 3px 10px; border: 1px solid var(--line);
+    border-radius: 999px; margin-top: 8px; }
+  .pill .ic { font-weight: 800; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+  .tile .l { font-size: 12px; color: var(--dim); }
+  .tile .v { font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .s { font-size: 11.5px; color: var(--dim); }
+  .cost-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; }
+  .cost-row input { width: 90px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px; font: inherit; text-align: right; }
+  .bars { position: relative; padding-bottom: 20px; }
+  .bar-row { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 8px; min-height: 30px; outline: none; border-radius: 6px; }
+  .bar-row:focus-visible { box-shadow: 0 0 0 2px var(--blue); }
+  .bar-row .name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-row .name small { color: var(--dim); }
+  .bar-track { display: flex; align-items: center; height: 30px; }
+  .bar { height: 14px; background: #338ced; border-radius: 0 4px 4px 0; flex: none; transition: filter .1s; }
+  .bar-row.hot .bar { filter: brightness(1.25); }
+  .bar-val { font-size: 12.5px; margin-left: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bar-none { font-size: 12.5px; color: var(--dim); }
+  .ref { position: absolute; top: 0; bottom: 18px; border-left: 1.5px dashed var(--dim); pointer-events: none; }
+  .ref span { position: absolute; bottom: -18px; left: 0; transform: translateX(-50%); font-size: 11.5px; color: var(--dim); white-space: nowrap; }
+  .tv summary { margin-top: 2px; }
+  .tv table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tv th, .tv td { text-align: right; padding: 4px 4px; border-top: 1px solid var(--line); }
+  .tv th:first-child, .tv td:first-child { text-align: left; }
+  .tv th { color: var(--dim); font-weight: 500; }
+  #vizTip { position: fixed; z-index: 10; pointer-events: none; background: #0b0d11; border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 10px; font-size: 12.5px; color: var(--dim); max-width: 240px; }
+  #vizTip b { display: block; color: var(--text); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -95,6 +152,7 @@
 <header>
   <h1>Shipt Check</h1>
   <div class="today" id="todaySummary"></div>
+  <button class="icon-btn" id="openStats" aria-label="Stats" style="margin-right:6px">📊</button>
   <button class="icon-btn" id="openSettings" aria-label="Settings">⚙︎</button>
 </header>
 
@@ -152,23 +210,51 @@
   <div class="muted" style="margin-top:6px">Tap Done when you're back at a store or free for the next order.</div>
 </section>
 
-<div class="label-sm" style="margin-top:16px">Log</div>
+<div class="log-head">
+  <div class="label-sm">Log · tap an order to edit it</div>
+  <button id="addOrder">+ Add order</button>
+</div>
 <section class="card" id="logCard">
+  <div class="nudge hidden" id="backupNudge"><span id="nudgeText"></span><button id="nudgeBtn">Back up now</button></div>
   <div class="muted" id="calibNote"></div>
   <div id="logList"></div>
+  <button id="logMore" class="hidden"></button>
 </section>
 
 <details style="margin-top:8px"><summary>Text read from the last screenshot</summary><pre id="rawText">(nothing yet)</pre></details>
 
-<!-- Done dialog -->
-<dialog id="doneDlg">
-  <h2>Order finished</h2>
-  <div class="set"><span>Actual minutes<small>From claim until free again</small></span><input type="number" id="doneMin" inputmode="numeric"></div>
-  <div class="set"><span>Total pay incl. tip $<small>Change it if the tip turned out different</small></span><input type="number" id="donePay" inputmode="decimal" step="0.01"></div>
-  <div class="row" style="margin-top:14px">
-    <button id="doneCancel">Back</button>
-    <button class="primary" id="doneSave">Save to log</button>
+<!-- Order dialog: finish a timed order, edit a logged one, or add one by hand -->
+<dialog id="orderDlg">
+  <h2 id="odTitle">Order finished</h2>
+  <div class="grid">
+    <div class="field" id="odWhenF" style="grid-column: span 2"><label for="odWhen">Date and start time</label><input id="odWhen" class="txt" type="datetime-local"></div>
+    <div class="field" style="grid-column: span 2"><label for="odStore">Store</label><input id="odStore" class="txt" list="storeList" autocomplete="off" placeholder="e.g. Kroger"></div>
+    <div class="field"><label for="odPay">Pay $</label><input id="odPay" inputmode="decimal" placeholder="0.00"></div>
+    <div class="field"><label for="odTip">Tip received $</label><input id="odTip" inputmode="decimal" placeholder="0"></div>
+    <div class="field"><label for="odMin">Minutes</label><input id="odMin" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label for="odMi">Miles driven (all)</label><input id="odMi" inputmode="decimal" placeholder="0"></div>
   </div>
+  <datalist id="storeList"></datalist>
+  <p class="muted" id="odHint" style="margin:8px 2px 0"></p>
+  <div class="od-err" id="odErr"></div>
+  <div class="row" style="margin-top:6px">
+    <button id="odCancel">Back</button>
+    <button class="primary" id="odSave">Save</button>
+  </div>
+  <button id="odDelete" style="width:100%; margin-top:10px; color: var(--red)">Delete this order</button>
+</dialog>
+
+<!-- Stats dashboard -->
+<dialog id="statsDlg">
+  <div class="stats-top"><h2>Your stats</h2><button id="closeStats">Done</button></div>
+  <div class="seg" id="periodSeg">
+    <button data-p="today">Today</button>
+    <button data-p="week">Week</button>
+    <button data-p="month">Month</button>
+    <button data-p="all">All time</button>
+  </div>
+  <div id="statsBody"></div>
+  <div id="vizTip" class="hidden" role="tooltip"></div>
 </dialog>
 
 <!-- Settings dialog -->
@@ -196,6 +282,15 @@
     <button id="resetCal">Reset learning</button>
     <button id="clearLog">Clear log</button>
   </div>
+
+  <h3>Backup</h3>
+  <p class="muted" style="margin:0 2px 8px">Your log is saved only in Safari on this phone, and Safari can erase it if you don't open the app for a while. Save a backup now and then: pick <b>Save to Files</b>, or email it to yourself.</p>
+  <div class="row">
+    <button id="backupBtn">💾 Save backup</button>
+    <button id="restoreBtn">Restore backup</button>
+  </div>
+  <input type="file" id="restoreIn" accept="application/json,.json">
+  <p class="muted" id="backupNote" style="margin:8px 2px 0"></p>
 
   <h3>Back Tap Shortcut setup</h3>
   <ol>
@@ -484,7 +579,7 @@
     if (active && !confirm('An order is already being timed. Replace it?')) return;
     active = { start: Date.now(), pay: r.pay, tip: r.tip, effPay: r.effPay, coreRaw: r.coreRaw,
                other: r.toStoreMin + r.retMin, predTotal: r.total, predRate: r.rate, store: lastInfo.store || '',
-               drops: r.drops, items: r.items, miles: r.miles };
+               drops: r.drops, items: r.items, miles: r.miles, totMi: r.totMi };
     save('sc.active', active); renderActive();
   });
   function renderActive() {
@@ -500,24 +595,90 @@
     upd(); tick = setInterval(upd, 1000);
   }
   $('cancelActive').addEventListener('click', () => { if (confirm('Stop timing this order without saving?')) { active = null; save('sc.active', null); renderActive(); } });
-  $('doneBtn').addEventListener('click', () => {
-    $('doneMin').value = Math.max(1, Math.round((Date.now() - active.start) / 60000));
-    $('donePay').value = (active.pay + (active.tip || 0)).toFixed(2);
-    $('doneDlg').showModal();
+  $('doneBtn').addEventListener('click', () => openOrder('done'));
+
+  // ---------- Order dialog: finish a timed order, edit a logged one, or add one by hand ----------
+  // Log entries: t (start, ms), min, pay (= base + tip), base, tip (received), estTip (shown on the offer),
+  // mi (all miles driven), store, predTotal, coreRaw/other (to redo the speed learning), ratio, manual.
+  const tipOf = (e) => e.tip || 0;
+  const baseOf = (e) => e.base ?? (e.pay - tipOf(e));
+  const milesOf = (e) => e.mi ?? e.miles ?? 0;  // older entries only had the offer's miles
+  const clampRatio = (r) => Math.min(2.5, Math.max(0.5, r));
+  const od = $('orderDlg');
+  let odMode = null, odEntry = null;
+  const toLocalInput = (ms) => { const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const odNum = (id) => { const s = String($(id).value).trim(); if (s === '') return null; const v = parseFloat(s.replace(',', '.').replace('$', '')); return isFinite(v) ? v : NaN; };
+  const fix2 = (n) => (n == null || n === '') ? '' : (Math.round(n * 100) / 100).toFixed(2);
+
+  function openOrder(mode, entry) {
+    odMode = mode; odEntry = entry || null;
+    $('odTitle').textContent = { done: 'Order finished', edit: 'Edit order', add: 'Add an order' }[mode];
+    $('odWhenF').classList.toggle('hidden', mode === 'done');
+    $('odDelete').classList.toggle('hidden', mode !== 'edit');
+    $('odHint').textContent = {
+      done: 'Pay and tip are what the offer showed. If a tip comes in later, tap the order in your log to change it. Miles driven is the app\'s estimate (to the store, the deliveries, and back): fix it if you know better.',
+      edit: 'Changing the minutes also updates what the app learns about your speed.',
+      add: 'For an order you didn\'t time. It counts in your stats but not in the speed learning.',
+    }[mode];
+    let v;
+    if (mode === 'done') v = { t: active.start, store: active.store, base: active.pay, tip: active.tip || 0,
+      min: Math.max(1, Math.round((Date.now() - active.start) / 60000)), mi: active.totMi ?? active.miles };
+    else if (mode === 'edit') v = { t: entry.t, store: entry.store, base: baseOf(entry), tip: tipOf(entry), min: entry.min, mi: milesOf(entry) };
+    else v = { t: Date.now(), store: '', base: '', tip: '', min: '', mi: '' };
+    $('odWhen').value = toLocalInput(v.t);
+    $('odStore').value = v.store || '';
+    $('odPay').value = fix2(v.base);
+    $('odTip').value = v.tip === '' ? '' : (v.tip ? fix2(v.tip) : '0');
+    $('odMin').value = v.min === '' ? '' : Math.round(v.min);
+    $('odMi').value = v.mi === '' || v.mi == null ? '' : Math.round(v.mi * 10) / 10;
+    $('odErr').textContent = '';
+    const stores = [...new Set(log.map(e => (e.store || '').trim()).filter(Boolean))].sort();
+    $('storeList').innerHTML = stores.map(s => `<option value="${esc(s)}">`).join('');
+    od.showModal();
+  }
+  $('addOrder').addEventListener('click', () => openOrder('add'));
+  $('odCancel').addEventListener('click', () => od.close());
+  $('odDelete').addEventListener('click', () => {
+    if (!odEntry || !confirm('Delete this order from your log?')) return;
+    const i = log.indexOf(odEntry); if (i >= 0) log.splice(i, 1);
+    save('sc.log', log); od.close(); afterLogChange();
   });
-  $('doneCancel').addEventListener('click', () => $('doneDlg').close());
-  $('doneSave').addEventListener('click', () => {
-    const min = parseFloat($('doneMin').value), pay = parseFloat($('donePay').value);
-    if (!(min > 0) || !(pay >= 0)) return;
-    let ratio = null;
-    const coreActual = min - active.other;
-    if (active.coreRaw > 0 && coreActual > 0) ratio = Math.min(2.5, Math.max(0.5, coreActual / active.coreRaw));
-    log.push({ t: active.start, min, pay, predTotal: active.predTotal, ratio, store: active.store, drops: active.drops, items: active.items, miles: active.miles });
-    if (log.length > 500) log = log.slice(-500);
+  $('odSave').addEventListener('click', () => {
+    const base = odNum('odPay'), tip = odNum('odTip') ?? 0, min = odNum('odMin'), miIn = odNum('odMi');
+    const err = (m) => { $('odErr').textContent = m; };
+    if (base == null || !(base >= 0)) return err('Enter the pay.');
+    if (!(tip >= 0)) return err('The tip should be a number (0 if none).');
+    if (!(min > 0)) return err('Enter how many minutes the order took.');
+    if (Number.isNaN(miIn) || (miIn != null && miIn < 0)) return err('Miles should be a number.');
+    const mi = miIn;  // blank = not known
+    let t = Date.now();
+    if (odMode !== 'done') {
+      t = new Date($('odWhen').value).getTime();
+      if (!isFinite(t)) return err('Pick the date and start time.');
+    }
+    const store = $('odStore').value.trim();
+    const pay = Math.round((base + tip) * 100) / 100;
+
+    if (odMode === 'done') {
+      if (!active) { od.close(); return; }
+      const coreActual = min - active.other;
+      const ratio = active.coreRaw > 0 && coreActual > 0 ? clampRatio(coreActual / active.coreRaw) : null;
+      log.push({ t: active.start, min, pay, base, tip, estTip: active.tip || 0, mi, store, predTotal: active.predTotal,
+                 coreRaw: active.coreRaw, other: active.other, ratio, drops: active.drops, items: active.items, miles: active.miles });
+      active = null; save('sc.active', null); renderActive();
+    } else if (odMode === 'edit' && odEntry) {
+      const e = odEntry;
+      if (min !== e.min) e.ratio = e.coreRaw > 0 && e.other != null && min - e.other > 0 ? clampRatio((min - e.other) / e.coreRaw) : null;
+      Object.assign(e, { t, min, pay, base, tip, mi, store });
+    } else {
+      log.push({ t, min, pay, base, tip, mi, store, manual: true, ratio: null });
+    }
+    log.sort((a, b) => a.t - b.t);
+    if (log.length > 5000) log = log.slice(-5000);
     save('sc.log', log);
-    active = null; save('sc.active', null);
-    $('doneDlg').close(); renderActive(); renderLog(); render();
+    od.close(); afterLogChange();
   });
+  function afterLogChange() { renderLog(); render(); if ($('statsDlg').open) renderStats(); }
 
   function renderLog() {
     const today = new Date().toDateString();
@@ -528,18 +689,207 @@
     $('calibNote').textContent = cal.n < 3
       ? `Time ${3 - cal.n} more order${3 - cal.n === 1 ? '' : 's'} and the app will start adjusting Shipt's estimates to your real speed.`
       : (S.autoCal ? `Your orders take ×${cal.f.toFixed(2)} Shipt's estimate (last ${cal.n} orders). Applied to every offer.` : 'Learning is off.');
-    const list = log.slice(-30).reverse();
-    $('logList').innerHTML = list.length ? list.map(e => {
-      const d = new Date(e.t);
+    const order = log.map((e, i) => i).reverse();  // newest first
+    const shown = logShowAll ? order : order.slice(0, 30);
+    $('logList').innerHTML = shown.length ? shown.map(i => {
+      const e = log[i], d = new Date(e.t), tip = tipOf(e), mi = milesOf(e);
       const rate = e.pay / (e.min / 60);
       const col = rate >= S.target ? 'var(--green)' : rate >= S.target * S.yellowPct / 100 ? 'var(--yellow)' : 'var(--red)';
-      return `<div class="log-item"><div>${money(e.pay)} · ${fmtMin(e.min)}<div class="meta">${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${e.store ? ' · ' + esc(e.store) : ''} · predicted ${fmtMin(e.predTotal)}</div></div><div class="r" style="color:${col}">$${rate.toFixed(0)}/hr</div><button class="x" data-t="${e.t}" aria-label="Delete">×</button></div>`;
-    }).join('') : '<div class="muted" style="padding-top:6px">No orders yet. Tap "Claimed" after you accept one.</div>';
-    $('logList').querySelectorAll('.x').forEach(b => b.addEventListener('click', () => {
-      if (!confirm('Delete this log entry?')) return;
-      log = log.filter(e => String(e.t) !== b.dataset.t); save('sc.log', log); renderLog(); render();
-    }));
+      const meta = [
+        `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`,
+        e.store ? esc(e.store) : '',
+        mi ? `${Math.round(mi * 10) / 10} mi` : '',
+        e.manual ? 'added by hand' : e.predTotal ? `predicted ${fmtMin(e.predTotal)}` : '',
+      ].filter(Boolean).join(' · ');
+      return `<div class="log-item tap" role="button" tabindex="0" data-i="${i}" aria-label="Edit order"><div>${money(e.pay)}${tip ? ` <span class="muted">(incl. ${money(tip)} tip)</span>` : ''} · ${fmtMin(e.min)}<div class="meta">${meta}</div></div><div class="r" style="color:${col}">$${rate.toFixed(0)}/hr</div><div class="chev">›</div></div>`;
+    }).join('') : '<div class="muted" style="padding-top:6px">No orders yet. Tap "Claimed" after you accept one, or "+ Add order".</div>';
+    $('logList').querySelectorAll('.log-item.tap').forEach(b => {
+      const open = () => openOrder('edit', log[+b.dataset.i]);
+      b.addEventListener('click', open);
+      b.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
+    });
+    const more = $('logMore');
+    more.classList.toggle('hidden', log.length <= 30);
+    more.textContent = logShowAll ? 'Show fewer' : `Show all ${log.length} orders`;
+    renderBackup();
   }
+  let logShowAll = false;
+  $('logMore').addEventListener('click', () => { logShowAll = !logShowAll; renderLog(); });
+
+  // ---------- Stats dashboard ----------
+  let statsPeriod = load('sc.statsPeriod', 'week');
+  const PERIOD_NAME = { today: 'today', week: 'this week', month: 'this month', all: 'yet' };
+  function periodStart(p) {
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    if (p === 'today') return d.getTime();
+    if (p === 'week') { d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); }  // weeks start Monday
+    if (p === 'month') { d.setDate(1); return d.getTime(); }
+    return -Infinity;
+  }
+  const sumOf = (list, f) => list.reduce((a, e) => a + f(e), 0);
+  function agg(list) {
+    const earned = sumOf(list, e => e.pay), min = sumOf(list, e => e.min);
+    return { n: list.length, earned, min, rate: min > 0 ? earned / (min / 60) : null };
+  }
+  const tile = (label, value, sub) => `<div class="tile"><div class="l">${label}</div><div class="v">${value}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  // $/hr per group: one bar per row on a shared baseline, your target as a dashed reference line.
+  // rows: [{ name, list }]; a table view carries every number.
+  function barsBlock(rows, { firstCol, limit }) {
+    rows = rows.map(r => ({ ...r, ...agg(r.list) }));
+    const data = rows.filter(r => r.n);
+    if (!data.length) return '<div class="muted">No orders yet.</div>';
+    const drawn = limit ? rows.slice(0, limit) : rows;
+    const max = Math.max(S.target, ...data.map(r => r.rate)) * 1.05;
+    const detail = (r) => `${plural(r.n, 'order')} · ${fmtMin(r.min)} · ${money(r.earned)} earned`;
+    const rowsHtml = drawn.map(r => r.n
+      ? `<div class="bar-row" tabindex="0" data-v="$${r.rate.toFixed(0)}/hr" data-d="${esc(r.name)} · ${esc(detail(r))}">
+           <div class="name">${esc(r.name)} <small>· ${r.n}</small></div>
+           <div class="bar-track"><div class="bar" style="width:calc((100% - 44px) * ${(r.rate / max).toFixed(4)})"></div><span class="bar-val">$${r.rate.toFixed(0)}</span></div>
+         </div>`
+      : `<div class="bar-row"><div class="name">${esc(r.name)}</div><div class="bar-track"><span class="bar-none">no orders</span></div></div>`).join('');
+    const refPos = (S.target / max).toFixed(4);
+    const more = limit && rows.length > limit ? `<div class="muted">+${rows.length - limit} more in the table</div>` : '';
+    const table = `<details class="tv"><summary>Show as table</summary><table><thead><tr><th>${firstCol}</th><th>$/hr</th><th>Orders</th><th>Time</th><th>Earned</th></tr></thead><tbody>${
+      data.map(r => `<tr><td>${esc(r.name)}</td><td>$${r.rate.toFixed(0)}</td><td>${r.n}</td><td>${fmtMin(r.min)}</td><td>${money(r.earned)}</td></tr>`).join('')
+    }</tbody></table></details>`;
+    return `<div class="bars">${rowsHtml}<div class="ref" style="left:calc(112px + (100% - 156px) * ${refPos})"><span>Target $${S.target}</span></div></div>${more}${table}`;
+  }
+
+  function carTilesHTML(list) {
+    const cpm = S.costPerMile;
+    if (!(cpm > 0)) return '<div class="muted">Enter what your car costs per mile (gas, wear, insurance) to see what you keep.</div>';
+    const A = agg(list), miles = sumOf(list, milesOf), cost = miles * cpm, net = A.earned - cost;
+    return `<div class="tiles">${tile('Car costs', money(cost), `${Math.round(miles)} mi × $${cpm.toFixed(2)}`)}${tile('Left after costs', money(net), `of ${money(A.earned)} earned`)}${tile('Per hour after costs', A.min > 0 ? `$${(net / (A.min / 60)).toFixed(0)}/hr` : '—', `vs $${A.rate.toFixed(0)}/hr before`)}</div>`;
+  }
+
+  function renderStats() {
+    document.querySelectorAll('#periodSeg button').forEach(b => b.classList.toggle('on', b.dataset.p === statsPeriod));
+    const from = periodStart(statsPeriod);
+    const list = log.filter(e => e.t >= from);
+    const body = $('statsBody');
+    if (!list.length) {
+      body.innerHTML = `<div class="hero"><div class="v">$—/hr</div><div class="l">No orders logged ${PERIOD_NAME[statsPeriod]}.</div></div>`;
+      return;
+    }
+    const A = agg(list);
+    const tips = sumOf(list, tipOf), base = A.earned - tips;
+    const yellowAt = S.target * S.yellowPct / 100;
+    const st = A.rate >= S.target ? ['✓', 'var(--green)', `At or above your $${S.target} target`]
+      : A.rate >= yellowAt ? ['●', 'var(--yellow)', `Close to your $${S.target} target`]
+      : ['✕', 'var(--red)', `Below your $${S.target} target`];
+
+    // Tips
+    const tipped = list.filter(e => tipOf(e) > 0).length;
+    const known = list.filter(e => typeof e.estTip === 'number');
+    const surprise = known.filter(e => e.estTip === 0 && tipOf(e) > 0);
+    const withEst = known.filter(e => e.estTip > 0);
+    const estSum = sumOf(withEst, e => e.estTip), gotSum = sumOf(withEst, tipOf);
+    const surpriseTile = known.length
+      ? tile('Surprise tips', money(sumOf(surprise, tipOf)), `${plural(surprise.length, 'order')} with no est. tip`)
+      : tile('Surprise tips', '—', 'Counts orders timed from now on');
+    const estLine = withEst.length
+      ? `<p class="muted" style="margin:8px 2px 0">On offers that showed an est. tip, you got ${money(gotSum)} of ${money(estSum)} estimated (${Math.round(gotSum / estSum * 100)}%).</p>` : '';
+
+    // Miles
+    const miles = sumOf(list, milesOf);
+    const perMile = miles > 0 ? A.earned / miles : null;
+    const mileSub = perMile == null ? 'Add miles to your orders' : perMile < S.perMileMin ? `⚠ under your $${S.perMileMin.toFixed(2)} guard rail` : `guard rail $${S.perMileMin.toFixed(2)}`;
+
+    // Best stores / days / times
+    const byStore = new Map();
+    for (const e of list) {
+      const name = (e.store || '').trim() || 'No store name', k = name.toLowerCase();
+      if (!byStore.has(k)) byStore.set(k, { name, list: [] });
+      const g = byStore.get(k); g.list.push(e); g.name = name;  // newest spelling wins
+    }
+    const storeRows = [...byStore.values()].map(g => ({ ...g, ...agg(g.list) })).sort((a, b) => b.rate - a.rate || b.n - a.n);
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const dayRows = DAYS.map((name, i) => ({ name, list: list.filter(e => (new Date(e.t).getDay() + 6) % 7 === i) }));
+    const SLOTS = [['Before 9 AM', 0, 9], ['9 AM–noon', 9, 12], ['Noon–3 PM', 12, 15], ['3–6 PM', 15, 18], ['6–9 PM', 18, 21], ['After 9 PM', 21, 24]];
+    const timeRows = SLOTS.map(([name, a, b]) => ({ name, list: list.filter(e => { const h = new Date(e.t).getHours(); return h >= a && h < b; }) }));
+
+    body.innerHTML = `
+      <div class="hero">
+        <div class="v">$${A.rate.toFixed(0)}/hr</div>
+        <div class="l">Average ${PERIOD_NAME[statsPeriod] === 'yet' ? 'all time' : PERIOD_NAME[statsPeriod]}, tips included</div>
+        <div class="pill"><span class="ic" style="color:${st[1]}">${st[0]}</span>${st[2]}</div>
+      </div>
+      <div class="tiles">
+        ${tile('Earned', money(A.earned), `${money(base)} pay + ${money(tips)} tips`)}
+        ${tile('Time worked', fmtMin(A.min), `${(A.min / 60).toFixed(1)} hours`)}
+        ${tile('Orders', A.n, `${money(A.earned / A.n)} each`)}
+      </div>
+
+      <h3>Tips</h3>
+      <div class="tiles">
+        ${tile('Tips', money(tips), A.earned > 0 ? `${Math.round(tips / A.earned * 100)}% of earnings` : '')}
+        ${tile('Orders tipped', `${tipped} of ${A.n}`, `$${((A.earned - tips) / (A.min / 60)).toFixed(0)}/hr without tips`)}
+        ${surpriseTile}
+      </div>${estLine}
+
+      <h3>Miles</h3>
+      <div class="tiles">
+        ${tile('Miles driven', `${Math.round(miles)} mi`, 'To stores, deliveries and back')}
+        ${tile('Per mile', perMile == null ? '—' : `$${perMile.toFixed(2)}`, mileSub)}
+        ${tile('Miles per order', (miles / A.n).toFixed(1), '')}
+      </div>
+
+      <h3>After car costs</h3>
+      <div class="cost-row"><label for="costPerMile">Your car's cost per mile $</label><input id="costPerMile" inputmode="decimal" placeholder="0.00" value="${S.costPerMile > 0 ? S.costPerMile : ''}"></div>
+      <div id="carTiles">${carTilesHTML(list)}</div>
+
+      <h3>Best stores</h3>
+      ${barsBlock(storeRows, { firstCol: 'Store', limit: 8 })}
+      <h3>Best days</h3>
+      ${barsBlock(dayRows, { firstCol: 'Day' })}
+      <h3>Best times of day</h3>
+      <p class="muted" style="margin:-2px 2px 6px">By the time you claimed the order.</p>
+      ${barsBlock(timeRows, { firstCol: 'Time' })}
+      <p class="muted" style="margin-top:14px">Bars show $/hr with tips included; the number after each name is how many orders it's based on.</p>`;
+
+    $('costPerMile').addEventListener('input', (ev) => {
+      const v = parseFloat(String(ev.target.value).replace(',', '.').replace('$', ''));
+      S.costPerMile = isFinite(v) && v > 0 ? v : null;
+      save('sc.settings', S);
+      $('carTiles').innerHTML = carTilesHTML(list);
+    });
+    body.querySelectorAll('.bar-row[data-v]').forEach(row => {
+      row.addEventListener('pointerenter', () => showVizTip(row));
+      row.addEventListener('pointerdown', () => showVizTip(row));
+      row.addEventListener('focus', () => showVizTip(row));
+      row.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') hideVizTip(); });
+      row.addEventListener('blur', hideVizTip);
+    });
+  }
+
+  // Tooltip: value first, then what it's based on. Text only (textContent), never HTML.
+  let vizTipTimer = null;
+  function showVizTip(row) {
+    const tip = $('vizTip');
+    tip.textContent = '';
+    const b = document.createElement('b'); b.textContent = row.dataset.v;
+    tip.append(b, document.createTextNode(row.dataset.d));
+    document.querySelectorAll('.bar-row.hot').forEach(r => r.classList.remove('hot'));
+    row.classList.add('hot');
+    tip.classList.remove('hidden');
+    const r = row.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(r.left + 112, innerWidth - w - 8)) + 'px';
+    tip.style.top = (r.top - h - 6 < 8 ? r.bottom + 6 : r.top - h - 6) + 'px';
+    clearTimeout(vizTipTimer); vizTipTimer = setTimeout(hideVizTip, 4000);
+  }
+  function hideVizTip() {
+    $('vizTip').classList.add('hidden');
+    document.querySelectorAll('.bar-row.hot').forEach(r => r.classList.remove('hot'));
+  }
+  $('statsDlg').addEventListener('scroll', hideVizTip);
+  document.querySelectorAll('#periodSeg button').forEach(b => b.addEventListener('click', () => {
+    statsPeriod = b.dataset.p; save('sc.statsPeriod', statsPeriod); hideVizTip(); renderStats();
+  }));
+  $('openStats').addEventListener('click', () => { renderStats(); $('statsDlg').showModal(); $('statsDlg').scrollTop = 0; });
+  $('closeStats').addEventListener('click', () => { hideVizTip(); $('statsDlg').close(); });
+  window.ShiptCheck.stats = { renderStats, periodStart, agg };
 
   // ---------- Settings ----------
   const dlg = $('settingsDlg');
@@ -566,6 +916,75 @@
     if (!confirm('Delete every logged order? This cannot be undone.')) return;
     log = []; save('sc.log', log); render(); renderLog();
   });
+
+  // ---------- Backup ----------
+  // A .json file with the log and settings. Saved through the share sheet (Save to Files, Mail) where the
+  // phone supports it, otherwise downloaded. Restoring adds orders that aren't already in the log.
+  const daysSince = (ms) => Math.floor((Date.now() - ms) / 86400000);
+  const shortDate = (ms) => new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  function renderBackup() {
+    const last = load('sc.lastBackup', null);
+    $('backupNote').textContent = last ? `Last backup: ${shortDate(last)}.` : 'No backup saved yet.';
+    const newSince = last ? log.some(e => e.t > last) : log.length > 0;
+    const due = log.length > 0 && newSince && (!last || daysSince(last) >= 7);
+    $('backupNudge').classList.toggle('hidden', !due);
+    $('nudgeText').textContent = last ? `💾 Last backup was ${daysSince(last)} days ago.` : '💾 Your log isn\'t backed up yet.';
+  }
+  function backupFile() {
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const data = { app: 'shipt-check', version: 1, saved: d.toISOString(), settings: S, log };
+    return new File([JSON.stringify(data)], `shipt-check-backup-${day}.json`, { type: 'application/json' });
+  }
+  async function saveBackup() {
+    const file = backupFile();
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Shipt Check backup' });
+      } else {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a'); a.href = url; a.download = file.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;  // share sheet closed without saving
+      alert('Couldn\'t save the backup: ' + (err && err.message || err));
+      return;
+    }
+    save('sc.lastBackup', Date.now()); renderBackup();
+  }
+  function restoreBackup(data, ask = true) {
+    if (!data || data.app !== 'shipt-check' || !Array.isArray(data.log)) return 'That file isn\'t a Shipt Check backup.';
+    const valid = data.log.filter(e => e && isFinite(e.t) && e.min > 0 && isFinite(e.pay));
+    const have = new Set(log.map(e => e.t));
+    const add = valid.filter(e => !have.has(e.t));
+    const fresh = log.length === 0 && data.settings && typeof data.settings === 'object';
+    const when = data.saved ? shortDate(Date.parse(data.saved)) : 'an earlier date';
+    if (ask && !confirm(`Restore the backup from ${when}? It adds ${plural(add.length, 'order')} that ${add.length === 1 ? 'isn\'t' : 'aren\'t'} in your log${fresh ? ' and brings back your settings' : ''}. Orders already in your log stay as they are.`)) return null;
+    if (fresh) {
+      S = { ...DEF, ...data.settings }; save('sc.settings', S);
+      dlg.querySelectorAll('[data-s]').forEach(i => { if (i.type === 'checkbox') i.checked = !!S[i.dataset.s]; else i.value = S[i.dataset.s]; });
+    }
+    log = log.concat(add).sort((a, b) => a.t - b.t);
+    if (log.length > 5000) log = log.slice(-5000);
+    save('sc.log', log);
+    afterLogChange();
+    const dup = valid.length - add.length;
+    return `Restored ${plural(add.length, 'order')}.${dup ? ` ${dup} ${dup === 1 ? 'was' : 'were'} already in your log.` : ''}`;
+  }
+  $('backupBtn').addEventListener('click', saveBackup);
+  $('nudgeBtn').addEventListener('click', saveBackup);
+  $('restoreBtn').addEventListener('click', () => $('restoreIn').click());
+  $('restoreIn').addEventListener('change', async () => {
+    const f = $('restoreIn').files[0]; $('restoreIn').value = '';
+    if (!f) return;
+    let data = null;
+    try { data = JSON.parse(await f.text()); } catch {}
+    const msg = restoreBackup(data);
+    if (msg) alert(msg);
+  });
+  $('openSettings').addEventListener('click', renderBackup);
+  window.ShiptCheck.backup = { backupFile, restoreBackup, renderBackup };
 
   // ---------- Start ----------
   renderSeg(); render(); renderLog(); renderActive(); checkHash();

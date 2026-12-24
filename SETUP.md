@@ -50,6 +50,23 @@ If it starts to slow down, close the extra Shipt Check tabs in Safari: each doub
 - **📋 Paste**: copy a screenshot (or text) and tap Paste.
 - **Type it**: every number box is editable, and the verdict updates as you type.
 
+## Your log and stats
+
+- **Done** opens a form with the pay, the tip the offer showed, the minutes, and the miles driven
+  (the app's estimate: to the store, the deliveries, and back). Fix anything before saving.
+- **Tip came in later?** Tap the order in the log and change **Tip received**. You can also fix the
+  date, store, minutes and miles there, or delete the order.
+- **+ Add order** logs an order you forgot to time. It counts in your stats but not in the speed learning.
+- **📊** opens your stats for today, this week (Monday to Sunday), this month or all time: $/hr, earnings,
+  tips (including tips on offers that showed no est. tip), miles and $/mile, what's left after car costs
+  (enter your cost per mile there), and your best stores, days and times of day.
+- Orders logged before this update only have the offer's miles, so their miles read low until you edit them.
+- **Backup:** your log lives only in Safari on your phone, and Safari can erase it if you don't open the app
+  for a while. ⚙︎ Settings → **💾 Save backup** → pick **Save to Files** (or email it to yourself).
+  **Restore backup** picks that file and adds back any orders that aren't already in the log (and your
+  settings, if the log was empty). A yellow reminder shows in the log when you've never backed up, or when
+  it's been a week and you've logged new orders since.
+
 ## How it decides
 
 - Time = Shipt's estimate (adjusted to your real speed once you've timed 3+ orders)
