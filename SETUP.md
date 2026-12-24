@@ -19,24 +19,14 @@ web app's settings and log separate from Safari's.
 
 Your settings and order log stay on your phone. Screenshots are read on the phone and never uploaded.
 
-Also upload `sw.js` the same way (both files sit side by side in the repo). It keeps a saved copy of the
-app on your phone so it opens instantly, even with weak signal.
+Keep `sw.js` in the repo next to `index.html`. It only removes the saved-copy helper an earlier version
+put on your phone, so the app always loads fresh from GitHub.
 
-To update the app later: in the repo click **Add file → Upload files**, drag in the new `index.html`
-(and `sw.js` if it changed), and click **Commit changes**. The new files replace the old ones.
-Because the phone opens its saved copy first, an update shows up on the **second** time you open the app
-after uploading.
+To update the app later: in the repo click **Add file → Upload files**, drag in the new `index.html`,
+and click **Commit changes**. The new file replaces the old one. It can take up to 10 minutes to show up
+on your phone.
 
-## 2a. Banner Shortcut (recommended)
-
-Shows the $/hr as a banner on top of Shipt, e.g. `$31/hr`.
-Safari never opens, so nothing slows down after repeated taps.
-
-Open the app → ⚙︎ Settings → **🔔 Banner Shortcut setup**. It walks through a six-action Shortcut
-with two **Copy** buttons (built from your settings), so you paste instead of typing.
-It also has an optional last-order-of-the-day version for Triple Tap.
-
-## 2b. Older: Back Tap Shortcut that opens the app in Safari
+## 2. Back Tap Shortcut
 
 1. Open the **Shortcuts** app → **+** → name it **Shipt Check**.
 2. Add **Take Screenshot**.
@@ -51,6 +41,8 @@ It also has an optional last-order-of-the-day version for Triple Tap.
 
 Now, with a Shipt offer on screen: double-tap the back of the phone → Safari opens with the verdict →
 swipe back to Shipt and claim (or don't).
+
+If it starts to slow down, close the extra Shipt Check tabs in Safari: each double-tap opens a new one.
 
 ## 3. Other ways in
 

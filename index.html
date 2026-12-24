@@ -84,17 +84,7 @@
   .set small { display: block; color: var(--dim); font-size: 12px; }
   .set input[type=number] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; width: 100%; text-align: right; }
   .set input[type=checkbox] { width: 24px; height: 24px; justify-self: end; }
-  .cbox { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0;
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
-  .cbox .cl { grid-column: 1 / -1; font-size: 12px; color: var(--dim); }
-  .cbox code { background: transparent; padding: 0; font-size: 11.5px; color: var(--text); }
-  .cbox button { padding: 8px 12px; font-size: 14px; }
-  ol ol { padding-left: 18px; margin: 4px 0; }
   ol { padding-left: 20px; font-size: 14px; } ol li { margin: 4px 0; }
-  ol.steps { font-size: 16px; line-height: 1.4; padding-left: 24px; } ol.steps > li { margin: 12px 0; }
-  ol.steps .cbox code { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
-  ol.steps .cbox .cl { font-size: 14px; color: var(--text); }
-  ol.steps .cbox button { font-weight: 600; }
   code { background: #0006; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; word-break: break-all; }
   .hidden { display: none !important; }
   input[type=file] { display: none; }
@@ -207,10 +197,7 @@
     <button id="clearLog">Clear log</button>
   </div>
 
-  <h3>Back Tap Shortcut</h3>
-  <button style="width:100%" id="openBanner">🔔 Banner Shortcut setup (recommended)</button>
-  <p class="muted">Double-tap the back of your phone on an offer and $/hr pops up as a banner over Shipt.</p>
-  <details><summary>Older: Shortcut that opens this page in Safari</summary>
+  <h3>Back Tap Shortcut setup</h3>
   <ol>
     <li>Open the <b>Shortcuts</b> app → <b>+</b> → name it <b>Shipt Check</b>.</li>
     <li>Add <b>Take Screenshot</b>.</li>
@@ -221,49 +208,8 @@
     <li>iPhone <b>Settings → Accessibility → Touch → Back Tap → Double Tap</b> → pick <b>Shipt Check</b>.</li>
   </ol>
   <p class="muted">Use this page in Safari (keep it as a tab or bookmark) rather than "Add to Home Screen": the Shortcut opens Safari, and iOS keeps Home Screen web apps' settings and log separate from Safari's.</p>
-  </details>
 
   <button class="primary" style="width:100%; margin-top:12px" id="closeSettings">Done</button>
-  <p class="muted" style="text-align:center; margin:10px 0 0">Version 2026-12-23 · simple banner</p>
-</dialog>
-
-<!-- Banner Shortcut guide -->
-<dialog id="bannerDlg">
-  <h2>🔔 Banner Shortcut</h2>
-  <p>On a Shipt offer, double-tap the back of your phone and a banner pops up, like <b>$31/hr</b>.</p>
-  <p class="muted">You set it up once in the <b>Shortcuts</b> app, in about 5 minutes. Keep this page open: you'll come back here to copy two things.</p>
-
-  <ol class="steps">
-    <li>Open <b>Shortcuts</b> and tap <b>+</b> at the top right.</li>
-    <li>Tap <b>Search Actions</b> at the bottom, type <b>Take Screenshot</b>, and tap it.</li>
-    <li>Search for <b>Extract Text from Image</b> and tap it.</li>
-    <li>Search for <b>Replace Text</b> and tap it. It says "Replace <b>Hello</b> with <b>World</b>".
-      <div class="cbox"><div class="cl">Tap Copy 1, go to Shortcuts, tap <b>Hello</b>, and paste.</div><code id="bnPattern"></code><button data-copy="bnPattern">Copy 1</button></div>
-      <div class="cbox"><div class="cl">Tap Copy 2, go to Shortcuts, tap <b>World</b>, and paste.</div><code id="bnRate"></code><button data-copy="bnRate">Copy 2</button></div>
-      Then tap the small <b>›</b> on the right of that step and turn on <b>Regular Expression</b>.</li>
-    <li>Search for <b>Calculate Expression</b> and tap it. It should say <b>Updated Text</b>. If it doesn't, tap its box and pick <b>Updated Text</b> just above the keyboard.</li>
-    <li>Search for <b>Round Number</b> and tap it. Leave it as it is.</li>
-    <li>Search for <b>Show Notification</b> and tap it. Tap <b>Hello World!</b> and delete it. Type <b>$</b>, tap <b>Rounded Number</b> just above the keyboard, then type <b>/hr</b>.</li>
-    <li>Tap the name at the very top → <b>Rename</b> → type <b>Shipt Banner</b>. Tap <b>Done</b>.</li>
-    <li>In your iPhone's <b>Settings</b> app: <b>Accessibility → Touch → Back Tap → Double Tap</b> → pick <b>Shipt Banner</b>.</li>
-  </ol>
-  <p><b>Try it:</b> open a Shipt offer and double-tap the back of your phone. The first time, tap <b>Allow</b> on any pop-up.</p>
-
-  <details><summary>Not working?</summary>
-    <ul class="muted">
-      <li><b>No banner:</b> iPhone Settings → Notifications → Shortcuts → turn on Allow Notifications. Also make sure a Focus mode isn't on.</li>
-      <li><b>An error pop-up:</b> the whole offer wasn't on screen. It needs the pay, the "min est" line and the miles.</li>
-      <li><b>You changed this app's Settings</b> (mph, drive back, tip): do the Copy 2 step again, pasting over the old text.</li>
-    </ul>
-  </details>
-  <details><summary>Optional: a version for your last order of the day</summary>
-    <p class="muted">This one leaves out the drive back to the store. In Shortcuts, press and hold <b>Shipt Banner</b> → <b>Duplicate</b>.
-      Open the copy, rename it <b>Shipt Banner Home</b>, and paste Copy 3 over the text you pasted from Copy 2.
-      Then set <b>Back Tap → Triple Tap</b> to it.</p>
-    <div class="cbox"><div class="cl">Home version</div><code id="bnRateH"></code><button data-copy="bnRateH">Copy 3</button></div>
-  </details>
-
-  <button class="primary" style="width:100%; margin-top:12px" id="closeBanner">Done</button>
 </dialog>
 
 <script>
@@ -456,13 +402,10 @@
   }
   async function blobToCanvas(blob) {
     const bmp = await createImageBitmap(blob);
-    // Skip the top quarter (status bar and map) for a faster read: the offer details are below it.
-    const top = bmp.height > bmp.width * 1.5 ? Math.round(bmp.height * 0.25) : 0;
-    const srcH = bmp.height - top;
     const scale = Math.min(1, 1400 / bmp.width);
     const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * scale); c.height = Math.round(srcH * scale);
-    c.getContext('2d').drawImage(bmp, 0, top, bmp.width, srcH, 0, 0, c.width, c.height);
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
     return c;
   }
   async function ocrBlob(blob) {
@@ -515,23 +458,12 @@
   function checkHash() {
     const h = location.hash;
     if (!h.startsWith('#ocr=')) return;
-    // Keep "+" as-is: the Shortcut's URL Encode can leave "7 + 5 total items" unencoded.
-    const t = safeDecode(h.slice(5));
+    let t = h.slice(5);
+    try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch {}
     history.replaceState(null, '', location.pathname + location.search);
-    if (!t.trim()) { status('The Shortcut sent no text. Make sure the Shipt offer is on screen when you tap.', true); return; }
     applyParsed(parseOffer(t), t);
   }
-  // Decode %XX runs one at a time, so a single bad sequence can't wipe out the whole offer.
-  function safeDecode(s) {
-    try { return decodeURIComponent(s); } catch {}
-    return s.replace(/(?:%[0-9A-Fa-f]{2})+/g, run => {
-      try { return decodeURIComponent(run); } catch { return ' '; }
-    });
-  }
   window.addEventListener('hashchange', checkHash);
-  // iOS can bring back a frozen tab without re-running the page. Check for new offer text then too.
-  window.addEventListener('pageshow', checkHash);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkHash(); });
 
   // ---------- Inputs ----------
   FIELDS.forEach(f => $(f).addEventListener('input', () => { fieldEl(f).classList.remove('missing'); render(); }));
@@ -623,58 +555,6 @@
     save('sc.settings', S); render(); renderLog();
   }));
   $('closeSettings').addEventListener('click', () => dlg.close());
-
-  // ---------- Banner Shortcut (runs entirely inside iOS Shortcuts) ----------
-  // One pattern pulls out: $1 pay, $2 est. tip, $3 hours, $4 minutes, $5 miles.
-  // Shortcuts' Replace Text turns the offer text into a formula, Calculate Expression works it out.
-  // Missing tip/hours become empty, so "0$2" reads as 0 (or e.g. 04 = 4).
-  const BANNER_PATTERN = String.raw`(?s)^.*?\$(\d+\.\d\d)(?:.*?(\d+(?:\.\d\d)?)\s*est\.?\s*tip)?.*?(?:(\d+)\s*hr\.?\s*)?(\d+)\s*min\.?\s*est.*?(\d+(?:\.\d+)?)\s*mi\b.*$`;
-  const r3 = (n) => String(Math.round(n * 1000) / 1000);
-  function bannerFormulas() {
-    const mph = Math.max(5, S.mph), ret = S.retStore / 100;
-    const k = r3(ret * 60 / mph);          // minutes of drive back per offer mile
-    const f = r3(1 + ret);                 // total miles per offer mile
-    const cal = calibFactor().f;
-    const tp = S.tipPct / 100;
-    const pay = `($1+0$2${tp === 1 ? '' : '*' + r3(tp)})`;
-    const shop = cal !== 1 ? `(0$3*60+$4)*${cal.toFixed(2)}` : `0$3*60+$4`;
-    return {
-      pattern: BANNER_PATTERN,
-      rate: `${pay}*60/(${shop}+$5*${k}+0.001)`,
-      min: `${shop}+$5*${k}`,
-      mile: `${pay}/($5*${f}+0.001)`,
-      rateH: `${pay}*60/(${shop}+0.001)`,
-      minH: shop,
-      mileH: `${pay}/($5+0.001)`,
-      cal,
-    };
-  }
-  // Same steps as the Shortcut, for testing: returns the banner text the Shortcut would show.
-  function runBanner(text, F = bannerFormulas(), home = false) {
-    const re = new RegExp(F.pattern.replace('(?s)', ''), 's');
-    if (!re.test(text)) return null;
-    const expr = text.replace(re, home ? F.rateH : F.rate);
-    if (!/^[\d.+\-*/() ]+$/.test(expr)) return { expr, value: NaN, banner: null };
-    const clean = expr.replace(/(^|[^\d.])0+(?=\d)/g, '$1'); // calculator-style: 04 = 4
-    let value = NaN; try { value = Function(`return (${clean})`)(); } catch {}
-    return { expr, value, banner: `$${Math.round(value)}/hr` };
-  }
-  window.ShiptCheck.runBanner = runBanner;
-  window.ShiptCheck.bannerFormulas = bannerFormulas;
-
-  function fillBanner() {
-    const F = bannerFormulas();
-    $('bnPattern').textContent = F.pattern;
-    $('bnRate').textContent = F.rate;
-    $('bnRateH').textContent = F.rateH;
-  }
-  $('openBanner').addEventListener('click', () => { fillBanner(); $('bannerDlg').showModal(); });
-  $('closeBanner').addEventListener('click', () => $('bannerDlg').close());
-  $('bannerDlg').querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    const label = b.dataset.label || (b.dataset.label = b.textContent);
-    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = label, 1500); }
-    catch { b.textContent = 'Copy failed'; }
-  }));
   $('copyUrl').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('shortcutUrl').textContent); $('copyUrl').textContent = 'Copied'; } catch {}
   });
@@ -688,18 +568,9 @@
   });
 
   // ---------- Start ----------
-  const openedByShortcut = location.hash.startsWith('#ocr=');
   renderSeg(); render(); renderLog(); renderActive(); checkHash();
-  // The in-app text reader is a few MB. The Shortcut path never needs it (iPhone reads the text),
-  // so only warm it up on a normal open, or the moment you touch Screenshot / Paste.
-  const warm = () => getWorker().catch(() => {});
-  if (!openedByShortcut) setTimeout(warm, 3000);
-  ['pointerdown', 'touchstart'].forEach(ev => {
-    document.querySelector('label[for="fileIn"]').addEventListener(ev, warm, { once: true, passive: true });
-    $('pasteBtn').addEventListener(ev, warm, { once: true, passive: true });
-  });
-  // Keep a copy of the app on the phone so it opens instantly even with weak signal.
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Warm up the text reader in the background so the first screenshot is fast.
+  setTimeout(() => getWorker().catch(() => {}), 1200);
 })();
 </script>
 </body>
